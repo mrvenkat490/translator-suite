@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { Link } from "react-router-dom"
 
 export default function Translator() {
   const [text, setText] = useState("")
@@ -22,17 +23,18 @@ export default function Translator() {
           "X-RapidAPI-Host": import.meta.env.VITE_RAPIDAPI_HOST,
         },
         body: JSON.stringify({
-          text: text,
-          to: to,
+          text,
+          to,
           from_lang: "en",
         }),
       })
 
       if (!res.ok) throw new Error(`HTTP error ${res.status}`)
       const data = await res.json()
-
       const output =
-        data?.[0]?.translated || data?.translated_text || JSON.stringify(data)
+        data?.[0]?.translated ||
+        data?.translated_text ||
+        JSON.stringify(data)
 
       setTranslated(output)
     } catch (err) {
@@ -43,24 +45,19 @@ export default function Translator() {
   }
 
   return (
-    <section className="space-y-6">
-      <h2 className="text-2xl font-bold text-center text-gray-800">
-        🌍 Text Translator
-      </h2>
+    <div className="max-w-2xl mx-auto bg-white shadow-lg rounded-2xl p-8 space-y-6">
+      <h2 className="text-2xl font-bold text-center">🌍 Text Translator</h2>
 
-      {/* Input */}
-      <textarea
-        className="w-full border rounded-lg p-3 focus:ring-2 focus:ring-yellow-400"
-        placeholder="Enter English text..."
-        rows={3}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-      />
-
-      {/* Options */}
-      <div className="flex items-center gap-4">
+      <div className="flex gap-2">
+        <input
+          type="text"
+          className="flex-1 border rounded p-2"
+          placeholder="Enter English text..."
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
         <select
-          className="border rounded-lg p-2 flex-1"
+          className="border rounded p-2"
           value={to}
           onChange={(e) => setTo(e.target.value)}
         >
@@ -73,20 +70,29 @@ export default function Translator() {
         </select>
         <button
           onClick={translate}
-          className="bg-black text-white px-5 py-2 rounded-lg shadow hover:bg-gray-800 transition"
+          className="bg-black text-white px-4 py-2 rounded hover:bg-gray-800 transition"
         >
           {loading ? "Translating..." : "Translate"}
         </button>
       </div>
 
-      {/* Result */}
-      {error && <p className="text-red-600 font-semibold">{error}</p>}
+      {error && <p className="text-red-600">{error}</p>}
       {translated && (
-        <div className="p-4 bg-gray-50 rounded-lg shadow-inner">
-          <p className="font-semibold text-gray-700">Result:</p>
-          <p className="mt-2 text-lg">{translated}</p>
+        <div className="p-4 bg-gray-50 rounded shadow text-center">
+          <p className="font-semibold">Result:</p>
+          <p className="text-lg">{translated}</p>
         </div>
       )}
-    </section>
+
+      {/* ✅ Back to Home */}
+      <div className="text-center pt-4">
+        <Link
+          to="/"
+          className="inline-block bg-gray-200 hover:bg-gray-300 text-black px-4 py-2 rounded transition"
+        >
+          ⬅ Back to Home
+        </Link>
+      </div>
+    </div>
   )
 }

@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { Link } from "react-router-dom"
 
 export default function Randomizer() {
   const [length, setLength] = useState(12)
@@ -7,138 +8,92 @@ export default function Randomizer() {
   const [numbers, setNumbers] = useState(true)
   const [symbols, setSymbols] = useState(false)
   const [result, setResult] = useState("")
-  const [strength, setStrength] = useState("")
-
-  const calculateStrength = (str) => {
-    let score = 0
-    if (str.length >= 8) score++
-    if (/[a-z]/.test(str)) score++
-    if (/[A-Z]/.test(str)) score++
-    if (/[0-9]/.test(str)) score++
-    if (/[^a-zA-Z0-9]/.test(str)) score++
-
-    if (score <= 2) return "Weak ❌"
-    if (score === 3) return "Medium ⚠️"
-    return "Strong ✅"
-  }
 
   const generate = () => {
+    const lowerChars = "abcdefghijklmnopqrstuvwxyz"
+    const upperChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    const numChars = "0123456789"
+    const symChars = "!@#$%^&*()_+-=[]{}|;:,.<>?"
+
     let chars = ""
-    if (lower) chars += "abcdefghijklmnopqrstuvwxyz"
-    if (upper) chars += "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-    if (numbers) chars += "0123456789"
-    if (symbols) chars += "!@#$%^&*()_+{}[]<>?"
+    if (lower) chars += lowerChars
+    if (upper) chars += upperChars
+    if (numbers) chars += numChars
+    if (symbols) chars += symChars
 
-    if (!chars) return setResult("⚠️ Please select at least one option")
-
-    let str = ""
-    for (let i = 0; i < length; i++) {
-      str += chars.charAt(Math.floor(Math.random() * chars.length))
+    if (!chars) {
+      setResult("⚠️ Please select at least one option")
+      return
     }
-    setResult(str)
-    setStrength(calculateStrength(str))
-  }
 
-  const copyToClipboard = () => {
-    if (!result) return
-    navigator.clipboard.writeText(result)
-    alert("Copied to clipboard ✅")
+    let output = ""
+    for (let i = 0; i < length; i++) {
+      output += chars.charAt(Math.floor(Math.random() * chars.length))
+    }
+    setResult(output)
   }
 
   return (
-    <section className="space-y-6">
-      <h2 className="text-2xl font-bold text-center text-gray-800">
-        🔑 Random String Generator
-      </h2>
+    <div className="max-w-2xl mx-auto bg-white shadow-lg rounded-2xl p-8 space-y-6">
+      <h2 className="text-2xl font-bold text-center">🔑 Random String Generator</h2>
 
-      {/* Length Input */}
       <div className="flex items-center gap-4">
-        <label className="font-semibold">Length:</label>
+        <label className="font-medium">Length:</label>
         <input
           type="number"
           min="4"
-          max="50"
+          max="64"
           value={length}
           onChange={(e) => setLength(Number(e.target.value))}
-          className="border rounded-lg p-2 w-20"
+          className="w-20 border rounded p-2"
         />
       </div>
 
-      {/* Options */}
-      <div className="grid grid-cols-2 gap-3">
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={lower}
-            onChange={() => setLower(!lower)}
-          />
-          Lowercase
+      <div className="flex flex-wrap gap-4">
+        <label>
+          <input type="checkbox" checked={lower} onChange={() => setLower(!lower)} /> Lowercase
         </label>
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={upper}
-            onChange={() => setUpper(!upper)}
-          />
-          Uppercase
+        <label>
+          <input type="checkbox" checked={upper} onChange={() => setUpper(!upper)} /> Uppercase
         </label>
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={numbers}
-            onChange={() => setNumbers(!numbers)}
-          />
-          Numbers
+        <label>
+          <input type="checkbox" checked={numbers} onChange={() => setNumbers(!numbers)} /> Numbers
         </label>
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={symbols}
-            onChange={() => setSymbols(!symbols)}
-          />
-          Symbols
+        <label>
+          <input type="checkbox" checked={symbols} onChange={() => setSymbols(!symbols)} /> Symbols
         </label>
       </div>
 
-      {/* Result */}
-      <div className="flex items-center gap-3">
-        <input
-          type="text"
-          readOnly
-          value={result}
-          placeholder="Click generate..."
-          className="flex-1 border rounded-lg p-2 bg-gray-50"
-        />
+      <div className="flex gap-4">
         <button
-          onClick={copyToClipboard}
-          className="bg-yellow-400 px-3 py-2 rounded-lg shadow hover:bg-yellow-500 transition"
+          onClick={generate}
+          className="bg-black text-white px-4 py-2 rounded hover:bg-gray-800 transition"
+        >
+          Regenerate
+        </button>
+        <button
+          onClick={() => navigator.clipboard.writeText(result)}
+          className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition"
         >
           Copy
         </button>
       </div>
 
-      {/* Strength Indicator */}
       {result && (
-        <p
-          className={`font-semibold ${
-            strength.includes("Weak")
-              ? "text-red-600"
-              : strength.includes("Medium")
-              ? "text-yellow-600"
-              : "text-green-600"
-          }`}
-        >
-          Strength: {strength}
-        </p>
+        <div className="p-4 bg-gray-50 rounded shadow text-center">
+          <p className="font-mono text-lg break-all">{result}</p>
+        </div>
       )}
 
-      {/* Buttons */}
-      <button
-        onClick={generate}
-        className="w-full bg-black text-white py-2 rounded-lg shadow hover:bg-gray-800 transition"
-      >
-        Regenerate
-      </button>
-    </section>
+      {/* ✅ Back to Home */}
+      <div className="text-center pt-4">
+        <Link
+          to="/"
+          className="inline-block bg-gray-200 hover:bg-gray-300 text-black px-4 py-2 rounded transition"
+        >
+          ⬅ Back to Home
+        </Link>
+      </div>
+    </div>
   )
 }
